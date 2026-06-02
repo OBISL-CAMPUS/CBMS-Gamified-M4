@@ -1,0 +1,2449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>OBISL Strategic Management - Gamified Sandbox</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Great+Vibes&family=Noto+Sans:wght@400;600;700&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Noto+Sans+Sinhala:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-primary: #060913;     /* Deep Midnight Obsidian */
+      --bg-secondary: #0F172A;   /* Deep Slate Blue */
+      --card-bg: #1E293B;        /* Medium Slate Panel */
+      --panel-bg: #0B0F19;       /* Knowledge Panel Inner */
+      
+      --gold: #D4AF37;           /* Premium Academic Gold */
+      --gold-glow: rgba(212, 175, 55, 0.35);
+      --teal: #0D9488;           /* Operational Fiduciary Teal */
+      
+      --text-light: #F8FAFC;     /* Off-White */
+      --text-muted: #94A3B8;     /* Muted Steel Gray */
+      
+      --success: #10B981;        /* Growth Green */
+      --error: #EF4444;          /* Exposure Crimson */
+      --warning: #F59E0B;        /* Metric Amber */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Noto Sans', 'Noto Sans Sinhala', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-light);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #app-container {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Fixed Top App Header */
+    .app-header {
+      height: 6vh;
+      background: var(--bg-primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 16px;
+      border-bottom: 2px solid #1E293B;
+      z-index: 100;
+    }
+    
+    .brand-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .brand-logo {
+      height: 24px;
+      width: 24px;
+    }
+    
+    .brand-text {
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+      color: var(--text-light);
+      font-family: 'Cinzel', serif;
+    }
+    
+    .lang-toggle {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #1E293B;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(212, 175, 55, 0.2);
+    }
+    
+    .lang-option {
+      color: var(--text-muted);
+    }
+    
+    .lang-option.active {
+      color: var(--gold);
+      text-shadow: 0 0 4px var(--gold-glow);
+    }
+    
+    .lang-divider {
+      color: #475569;
+    }
+
+    /* Top Navigation Tab Bar */
+    .nav-bar {
+      height: 5vh;
+      display: flex;
+      background: #0B0F19;
+      border-bottom: 2px solid #1E293B;
+      z-index: 90;
+    }
+    
+    .nav-tab {
+      flex: 1;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.68rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 2px;
+    }
+    
+    .nav-tab.active {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+      background: rgba(212, 175, 55, 0.05);
+    }
+
+    #canvas-container {
+      height: 38vh;
+      width: 100%;
+      position: relative;
+      background: #030611;
+      overflow: hidden;
+      border-bottom: 2px solid #1E293B;
+    }
+    
+    #canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Content Cards Viewport */
+    .bottom-viewport {
+      height: 45vh;
+      width: 100%;
+      position: relative;
+      background: var(--card-bg);
+      overflow: hidden;
+    }
+    
+    .cards-viewport {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .cards-container {
+      display: flex;
+      width: 400%; /* 4 horizontal slides matching the 4 steps */
+      height: 100%;
+      transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    
+    .step-card {
+      width: 25%;
+      height: 100%;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+      background: var(--card-bg);
+    }
+
+    .card-top {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.3px;
+    }
+    
+    .card-desc {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      padding-bottom: 2px;
+    }
+    
+    .btn-primary {
+      flex: 2;
+      background: linear-gradient(135deg, var(--gold) 0%, #B89626 100%);
+      color: #0F172A;
+      font-weight: 700;
+      font-size: 0.75rem;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.1s ease, box-shadow 0.2s ease;
+      box-shadow: 0 3px 8px rgba(212, 175, 55, 0.2);
+    }
+    
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+    
+    .btn-primary.disabled {
+      background: #475569 !important;
+      color: #94A3B8 !important;
+      cursor: not-allowed;
+      box-shadow: none !important;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+    
+    .btn-secondary {
+      flex: 1.5;
+      background: #334155;
+      color: var(--text-light);
+      font-weight: 600;
+      font-size: 0.72rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    
+    .btn-secondary:hover {
+      background: #475569;
+    }
+    
+    .btn-danger {
+      flex: 1;
+      background: rgba(239, 68, 68, 0.08);
+      color: var(--error);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      font-weight: 600;
+      font-size: 0.72rem;
+      padding: 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .knowledge-panel {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease-out, padding 0.35s ease-out;
+      background: var(--panel-bg);
+      border-radius: 8px;
+      margin-top: 6px;
+      padding: 0 12px;
+    }
+    
+    .knowledge-panel.open {
+      max-height: 250px;
+      padding: 10px 12px;
+      overflow-y: auto;
+      border: 1px solid rgba(212, 175, 55, 0.2);
+    }
+    
+    .knowledge-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-top: 0;
+      margin-bottom: 4px;
+      color: var(--gold);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      padding-bottom: 4px;
+    }
+    
+    .knowledge-content {
+      font-size: 0.72rem;
+      line-height: 1.4;
+      color: #E2E8F0;
+    }
+    
+    .knowledge-content p {
+      margin-bottom: 6px;
+    }
+    
+    .knowledge-content ul, .knowledge-content ol {
+      margin-bottom: 6px;
+      padding-left: 14px;
+    }
+
+    /* Feedback System Alerts */
+    .success-message {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid var(--success);
+      border-radius: 6px;
+      padding: 5px 8px;
+      margin-top: 4px;
+      font-size: 0.7rem;
+      color: #D1FAE5;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .success-icon {
+      color: var(--success);
+      font-weight: bold;
+      font-size: 0.85rem;
+    }
+
+    /* Footers */
+    .app-footer {
+      height: 6vh;
+      background: var(--bg-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-top: 2px solid #1E293B;
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+      text-align: center;
+      padding: 0 8px;
+      z-index: 100;
+    }
+
+    /* Mathematical Typesetting */
+    .math-block {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Noto Serif', Georgia, serif;
+      font-size: 0.82rem;
+      color: var(--text-light);
+      margin: 6px auto;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 4px 10px;
+      border-radius: 6px;
+      width: fit-content;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    .math-fraction {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    
+    .math-numerator {
+      border-bottom: 1.5px solid var(--gold);
+      padding: 1px 4px;
+      text-align: center;
+      font-size: 0.75rem;
+    }
+    
+    .math-denominator {
+      padding: 1px 4px;
+      text-align: center;
+      font-size: 0.75rem;
+    }
+
+    /* Modal Frameworks */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(6, 9, 19, 0.95);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    
+    .cert-card {
+      background: #1E293B;
+      color: var(--text-light);
+      width: 94%;
+      max-width: 600px;
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 30px rgba(212, 175, 55, 0.2);
+      transform: scale(0.92);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    
+    .modal-backdrop.open .cert-card {
+      transform: scale(1);
+    }
+    
+    .cert-border-outer {
+      border: 3px double var(--gold);
+      padding: 12px;
+      border-radius: 8px;
+      background: radial-gradient(circle at center, #1E293B 50%, #0F172A 100%);
+      position: relative;
+    }
+    
+    .cert-border-inner {
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      padding: 12px;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    
+    .cert-emblem {
+      width: 44px;
+      height: 44px;
+      margin-bottom: 4px;
+    }
+    
+    .cert-title-top {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: var(--gold);
+      letter-spacing: 0.5px;
+    }
+    
+    .cert-subtitle {
+      font-size: 0.52rem;
+      color: var(--text-muted);
+      letter-spacing: 1.2px;
+      margin-top: 2px;
+      margin-bottom: 4px;
+    }
+    
+    .cert-divider {
+      width: 40%;
+      border: 0;
+      height: 1.5px;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+      margin: 6px 0;
+    }
+    
+    .cert-body-text {
+      font-size: 0.75rem;
+      color: #E2E8F0;
+      margin: 2px 0;
+      font-style: italic;
+    }
+    
+    .cert-module-title {
+      font-family: 'Cinzel', serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-light);
+      margin-top: 4px;
+    }
+    
+    .cert-module-si {
+      font-family: 'Noto Sans Sinhala', sans-serif;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    
+    .cert-tracks {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    
+    .track-pill {
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: bold;
+      margin: 0 2px;
+      font-size: 0.58rem;
+    }
+    
+    .cert-signatures {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: 6px;
+      margin-bottom: 10px;
+      gap: 12px;
+    }
+    
+    .sig-block {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    .sig-line {
+      border-bottom: 1px solid rgba(248, 250, 252, 0.25);
+      width: 85%;
+      text-align: center;
+      padding-bottom: 2px;
+      margin-bottom: 4px;
+    }
+    
+    .sig-line.cursive {
+      font-family: 'Great Vibes', cursive;
+      font-size: 1.25rem;
+      color: var(--gold);
+      line-height: 1;
+    }
+    
+    .sig-title {
+      font-size: 0.58rem;
+      font-weight: bold;
+      color: var(--text-light);
+    }
+    
+    .sig-desc {
+      font-size: 0.52rem;
+      color: var(--text-muted);
+    }
+    
+    .cert-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .swipe-card {
+      transition: transform 0.25s ease, opacity 0.2s ease, box-shadow 0.25s ease;
+      cursor: grab;
+    }
+    .swipe-card:active {
+      cursor: grabbing;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app-container">
+    
+    <!-- 1. FIXED HEADER (6vh) -->
+    <header class="app-header">
+      <div class="brand-container">
+        <svg class="brand-logo" viewBox="0 0 100 100" fill="#D4AF37">
+          <polygon points="50,12 85,78 15,78"/>
+          <circle cx="50" cy="52" r="10" fill="#060913"/>
+        </svg>
+        <span class="brand-text" data-trans="brand">OBISL Gamified Learning</span>
+      </div>
+      
+      <!-- English / Sinhala Toggle -->
+      <div class="lang-toggle" onclick="toggleLanguage()">
+        <span id="lang-eng" class="lang-option active">ENG</span>
+        <span class="lang-divider">|</span>
+        <span id="lang-sin" class="lang-option">සිංහල</span>
+      </div>
+    </header>
+
+    <!-- 2. HIGH-NAVIGATION TABS (5vh) -->
+    <nav class="nav-bar">
+      <button class="nav-tab active" id="tab-0" onclick="switchStep(0)">
+        <span data-trans="tab1">Strategy vs Tactics</span>
+      </button>
+      <button class="nav-tab" id="tab-1" onclick="switchStep(1)">
+        <span data-trans="tab2">SWOT & PESTLE</span>
+      </button>
+      <button class="nav-tab" id="tab-2" onclick="switchStep(2)">
+        <span data-trans="tab3">Porter's Matrix</span>
+      </button>
+      <button class="nav-tab" id="tab-3" onclick="switchStep(3)">
+        <span data-trans="tab4">Apex Turnaround</span>
+      </button>
+    </nav>
+
+    <!-- 3. TOP GRAPHICS CANVASES SYSTEM WITH PREPARATION OVERLAYS (38vh) -->
+    <div id="canvas-container" class="relative">
+      <canvas id="canvas"></canvas>
+
+      <!-- Preparation Screen Game Overlay -->
+      <div id="game-start-overlay" class="absolute inset-0 bg-[#030611]/95 flex flex-col items-center justify-center p-6 text-center z-50 transition-all duration-300 pointer-events-auto opacity-100">
+        <div class="border border-[#D4AF37]/30 bg-[#0F172A]/80 p-5 rounded-xl max-w-sm shadow-2xl shadow-black/80">
+          <h3 id="overlay-title" class="font-bold text-sm text-[#D4AF37] tracking-wider mb-2 font-['Cinzel']" data-trans="prepareTitle">PREPARE CHALLENGE</h3>
+          <p id="overlay-desc" class="text-[10px] text-[#94A3B8] leading-relaxed mb-4" data-trans="prepareDesc">Take your time to read the interactive instructions, expanders, and case studies below. When you are fully prepared to participate, click below to initiate the active challenge.</p>
+          <button class="w-full py-2 bg-gradient-to-r from-[#D4AF37] to-[#B89626] text-[#0F172A] text-xs font-bold rounded-md shadow-lg shadow-[#D4AF37]/10 hover:scale-[1.02] active:scale-95 transition-all" onclick="startGameChallenge()" id="overlay-start-btn" data-trans="startBtn">
+            🚀 START CHALLENGE
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. BOTTOM INTERACTION CONTROLS & CARDS (45vh) -->
+    <div class="bottom-viewport">
+      <div class="cards-viewport">
+        <div class="cards-container" id="cards-container">
+          
+          <!-- Card 1: Sorting Engine (Strategy vs Tactics) -->
+          <div class="step-card">
+            <div class="card-top">
+              <h2 class="card-title" data-trans="s1Title">Step 1: Strategy vs Tactics Dichodoxy</h2>
+              <p class="card-desc" data-trans="s1Desc">Differentiate between overarching long-term vision and ground-level tactical workflows. Drag nodes to their respective vessels.</p>
+              
+              <div class="success-message" id="step1-success-msg" style="display: none;">
+                <span class="success-icon">✓</span> <span data-trans="s1Success">Success! You perfectly separated 30,000-ft corporate goals from short-term ground control initiatives.</span>
+              </div>
+            </div>
+            
+            <div class="card-actions">
+              <button class="btn-secondary" id="knowledge-btn-0" onclick="toggleKnowledge(0)">
+                📖 <span data-trans="expand">Knowledge Expander</span>
+              </button>
+              <button class="btn-danger" onclick="resetTask(0)">
+                🔄 <span data-trans="resetBtn">Reset Task</span>
+              </button>
+              <button class="btn-primary disabled" id="step1-btn" onclick="switchStep(1)">
+                <span data-trans="next">Next Step →</span>
+              </button>
+            </div>
+            
+            <div class="knowledge-panel" id="knowledge-0">
+              <h4 class="knowledge-title" data-trans="s1ExpTitle">Theoretical Core: Strategy vs Tactics Altitude Map</h4>
+              <div class="knowledge-content" id="knowledge-content-0"></div>
+            </div>
+          </div>
+
+          <!-- Card 2: SWOT & PESTLE Quadrants -->
+          <div class="step-card">
+            <div class="card-top">
+              <h2 class="card-title" data-trans="s2Title">Step 2: SWOT Force Mapping Matrix</h2>
+              <p class="card-desc" data-trans="s2Desc">Conduct a comprehensive landscape audit. Drag the internal assets and external environmental threats into their correct strategic quadrant.</p>
+              
+              <div class="success-message" id="step2-success-msg" style="display: none;">
+                <span class="success-icon">✓</span> <span data-trans="s2Success">Perfect Audit! You successfully matched internal strengths/weaknesses and mapped external PESTLE factors.</span>
+              </div>
+            </div>
+            
+            <div class="card-actions">
+              <button class="btn-secondary" id="knowledge-btn-1" onclick="toggleKnowledge(1)">
+                📖 <span data-trans="expand">Knowledge Expander</span>
+              </button>
+              <button class="btn-danger" onclick="resetTask(1)">
+                🔄 <span data-trans="resetBtn">Reset Task</span>
+              </button>
+              <button class="btn-primary disabled" id="step2-btn" onclick="switchStep(2)">
+                <span data-trans="next">Next Step →</span>
+              </button>
+            </div>
+            
+            <div class="knowledge-panel" id="knowledge-1">
+              <h4 class="knowledge-title" data-trans="s2ExpTitle">Theoretical Core: Environmental Scanning Frameworks</h4>
+              <div class="knowledge-content" id="knowledge-content-1"></div>
+            </div>
+          </div>
+
+          <!-- Card 3: Porter's Generic Matrix Grid Matcher -->
+          <div class="step-card">
+            <div class="card-top">
+              <h2 class="card-title" data-trans="s3Title">Step 3: Porter's Generic Competitive Grid</h2>
+              <p class="card-desc" data-trans="s3Desc">Avoid the "stuck-in-the-middle" trap! Map the strategic advantages of the 4 business profiles into Porter's cost-versus-uniqueness matrix.</p>
+              
+              <div class="success-message" id="step3-success-msg" style="display: none;">
+                <span class="success-icon">✓</span> <span data-trans="s3Success">Symmetrical Matrix Alignment! You structured competitive scope and uniqueness correctly.</span>
+              </div>
+            </div>
+            
+            <div class="card-actions">
+              <button class="btn-secondary" id="knowledge-btn-2" onclick="toggleKnowledge(2)">
+                📖 <span data-trans="expand">Knowledge Expander</span>
+              </button>
+              <button class="btn-danger" onclick="resetTask(2)">
+                🔄 <span data-trans="resetBtn">Reset Task</span>
+              </button>
+              <button class="btn-primary disabled" id="step3-btn" onclick="switchStep(3)">
+                <span data-trans="next">Next Step →</span>
+              </button>
+            </div>
+            
+            <div class="knowledge-panel" id="knowledge-2">
+              <h4 class="knowledge-title" data-trans="s3ExpTitle">Theoretical Core: Scope vs Advantage Dynamics</h4>
+              <div class="knowledge-content" id="knowledge-content-2"></div>
+            </div>
+          </div>
+
+          <!-- Card 4: Apex Retailers Turnaround Swipe Simulator -->
+          <div class="step-card">
+            <div class="card-top" id="tbl-interactive-deck">
+              <h2 class="card-title" data-trans="s4Title">Step 4: Apex Strategic Turnaround Simulator</h2>
+              <p class="card-desc" id="tbl-game-intro" data-trans="s4Desc">Balance finance margins, market competitiveness (HHI), and procurement/HR capability resources over 8 quarters.</p>
+              
+              <!-- Card Container for Slide Choices -->
+              <div id="tbl-decision-card" class="swipe-card mt-3 bg-[#0F172A] border border-[#D4AF37]/40 rounded-xl p-4 flex flex-col justify-between shadow-xl min-h-[140px] text-center relative select-none">
+                <div id="card-label-indicator" class="absolute top-1 right-2 text-[8px] font-bold tracking-widest text-[#D4AF37]">ROUND 1/8</div>
+                <div class="flex-grow flex flex-col justify-center">
+                  <h4 id="tbl-card-topic" class="text-xs font-bold text-[#D4AF37] mb-1">Store Footprint</h4>
+                  <p id="tbl-card-text" class="text-[10px] text-[#E2E8F0] leading-snug">Shutter 20 underperforming storefronts to lower brick-and-mortar real estate overheads by 45%?</p>
+                </div>
+                
+                <div id="swipe-overlay-left" class="absolute inset-0 bg-[#EF4444]/20 rounded-xl flex items-center justify-center opacity-0 transition-opacity pointer-events-none">
+                  <span class="text-white font-bold border border-white px-3 py-1 text-xs rounded-md">OP A</span>
+                </div>
+                <div id="swipe-overlay-right" class="absolute inset-0 bg-[#10B981]/20 rounded-xl flex items-center justify-center opacity-0 transition-opacity pointer-events-none">
+                  <span class="text-white font-bold border border-white px-3 py-1 text-xs rounded-md">OP B</span>
+                </div>
+              </div>
+
+              <!-- Tactile Mobile Choice Buttons -->
+              <div class="grid grid-cols-2 gap-2 mt-3">
+                <button class="bg-[#334155] border border-red-500/30 text-white rounded-lg p-2 text-[10px] font-bold text-left leading-snug hover:bg-slate-700 active:scale-95 transition-all" onclick="selectTblChoice('A')">
+                  <div class="text-red-400 font-bold mb-0.5" id="opt-a-tag">OPTION A</div>
+                  <div id="opt-a-text" class="text-[9px] text-[#94A3B8] font-normal">Shutter and downsize</div>
+                </button>
+                <button class="bg-[#334155] border border-emerald-500/30 text-white rounded-lg p-2 text-[10px] font-bold text-left leading-snug hover:bg-slate-700 active:scale-95 transition-all" onclick="selectTblChoice('B')">
+                  <div class="text-emerald-400 font-bold mb-0.5" id="opt-b-tag">OPTION B</div>
+                  <div id="opt-b-text" class="text-[9px] text-[#94A3B8] font-normal">Keep brick-and-mortar open</div>
+                </button>
+              </div>
+
+              <div class="success-message" id="step4-success-msg" style="display: none;">
+                <span class="success-icon">✓</span> <span data-trans="s4Success">Mission Successful! You balanced financial margins, targeted competitiveness (HHI index), and synced staff training.</span>
+              </div>
+            </div>
+            
+            <div class="card-actions mt-2">
+              <button class="btn-secondary" id="knowledge-btn-3" onclick="toggleKnowledge(3)">
+                📖 <span data-trans="expand">Knowledge Expander</span>
+              </button>
+              <button class="btn-danger" onclick="resetTask(3)">
+                🔄 <span data-trans="resetBtn">Reset Task</span>
+              </button>
+              <button class="btn-primary disabled" id="step4-btn" onclick="showCertificate()">
+                🏆 <span data-trans="congrats">Claim Badge</span>
+              </button>
+            </div>
+            
+            <div class="knowledge-panel" id="knowledge-3">
+              <h4 class="knowledge-title" data-trans="s4ExpTitle">Formulas of Competitive Structure & Strategic Health</h4>
+              <div class="knowledge-content" id="knowledge-content-3"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. FIXED PROFESSIONAL FOOTER (6vh) -->
+    <footer class="app-footer" data-trans="footer">
+      OBISL Campus | Concept by Michael Ranuka Gamage | CBMS / CHRM / CMS
+    </footer>
+
+    <!-- 6. CERTIFICATE BADGE MODAL -->
+    <div id="cert-modal" class="modal-backdrop">
+      <div class="cert-card">
+        <div class="cert-border-outer">
+          <div class="cert-border-inner">
+            
+            <div class="cert-emblem">
+              <svg viewBox="0 0 100 100" fill="#D4AF37">
+                <polygon points="50,10 90,75 10,75"/>
+                <polygon points="50,20 80,70 20,70" fill="#1E293B"/>
+                <circle cx="50" cy="52" r="8" fill="#D4AF37"/>
+              </svg>
+            </div>
+            
+            <h1 class="cert-title-top" data-trans="certTitle">OBISL PROFESSIONAL CERTIFICATION</h1>
+            <p class="cert-subtitle">OCEAN BRIDGE INTERNATIONAL SEMINAR LEADER CAMPUS</p>
+            
+            <hr class="cert-divider" />
+            
+            <p class="cert-body-text">
+              <span data-trans="certBody">This certifies that the candidate has successfully demonstrated mastery of</span>
+            </p>
+            
+            <h2 class="cert-module-title">Core Module 4: Strategic Management & Planning</h2>
+            <p class="cert-module-si">ක්‍රමෝපායික කළමනාකරණය සහ සැලසුම්කරණය</p>
+            
+            <p class="cert-tracks">Validated Tracks: <span class="track-pill">CBMS</span> <span class="track-pill">CHRM</span> <span class="track-pill">CMS</span></p>
+            
+            <div class="cert-signatures">
+              <div class="sig-block">
+                <div class="sig-line cursive">Michael Ranuka Gamage</div>
+                <div class="sig-title" data-trans="certSignature">Michael Ranuka Gamage</div>
+                <div class="sig-desc" data-trans="certDirector">Doctoral Candidate (LUC) | Pedagogical Designer</div>
+              </div>
+              <div class="sig-block">
+                <div class="sig-line cursive">OBISL Campus Board</div>
+                <div class="sig-title">Academic Council</div>
+                <div class="sig-desc">Verification Authority</div>
+              </div>
+            </div>
+            
+            <div class="cert-actions">
+              <button class="btn-primary" onclick="window.print()">🖨️ Print Certificate</button>
+              <button class="btn-danger" onclick="closeCertificate()" data-trans="close">Close</button>
+            </div>
+            
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ============================================================================
+    // 1. GLOBAL STATE & VARIABLE DECLARATIONS (Avoid TDZ issues)
+    // ============================================================================
+    let canvas = null;
+    let ctx = null;
+    let currentLang = 'en'; 
+    let audioCtx = null;
+    let activeStepIndex = 0;
+
+    const mouseState = {
+      x: 0,
+      y: 0,
+      isDown: false,
+      draggedEntity: null,
+      offsetX: 0,
+      offsetY: 0
+    };
+
+    const swipeState = {
+      startX: 0,
+      startY: 0,
+      currentX: 0,
+      currentY: 0,
+      isDragging: false
+    };
+
+    const canvasState = {
+      width: 0,
+      height: 0,
+      lastW: 0,
+      lastH: 0,
+      particles: [],
+      successTriggered: [false, false, false, false],
+      animationTime: 0,
+      animationId: null,
+      certParticlesInterval: null,
+      
+      // Step 1: Strategy vs Tactics
+      step1: {
+        gameStarted: false,
+        nodes: [],
+        bays: []
+      },
+      
+      // Step 2: SWOT Force Mapping
+      step2: {
+        gameStarted: false,
+        nodes: [],
+        bays: []
+      },
+      
+      // Step 3: Porter's Generic Matrix Quadrants Mapping
+      step3: {
+        gameStarted: false,
+        nodes: [],
+        bays: []
+      },
+      
+      // Step 4: Apex Strategic Turnaround Balance Act
+      step4: {
+        gameStarted: false,
+        currentCardIndex: 0,
+        metrics: { margins: 60, hhi: 60, capability: 60 }
+      }
+    };
+
+    // ============================================================================
+    // 2. BILINGUAL TRANSLATION MATRICES (Strict Academic Synchronizations)
+    // ============================================================================
+    const translations = {
+      en: {
+        brand: "OBISL Gamified Learning",
+        footer: "OBISL Campus | Concept by Michael Ranuka Gamage | CBMS / CHRM / CMS",
+        tab1: "Strategy vs Tactics",
+        tab2: "SWOT & PESTLE",
+        tab3: "Porter's Matrix",
+        tab4: "Apex Turnaround",
+        next: "Next Step →",
+        expand: "Knowledge Expander",
+        collapse: "Collapse Panel",
+        resetBtn: "Reset Task",
+        congrats: "Claim Professional Badge",
+        certTitle: "OBISL PROFESSIONAL CERTIFICATION",
+        certBody: "This certifies that the candidate has successfully demonstrated mastery of",
+        certSignature: "Michael Ranuka Gamage",
+        certDirector: "Doctoral Candidate (LUC) | Pedagogical Designer",
+        close: "Close",
+        prepareTitle: "PREPARE CHALLENGE",
+        prepareDesc: "Take your time to read the interactive instructions, expanders, and case studies below. When you are fully prepared to participate, click below to initiate the active challenge.",
+        startBtn: "🚀 START CHALLENGE",
+        
+        // Step overlays
+        overlayTitle0: "STEP 1: STRATEGY VS TACTICS SORTING",
+        overlayDesc0: "Analyze the operational layers. Drag the elements into their correct landing vessels. Strategy represents broad 30,000-ft scope, whereas Tactics represents short-term ground actions. Nodes are color-neutralized to test raw conceptual knowledge.",
+        overlayTitle1: "STEP 2: ENVIRONMENTAL SWOT FORCES SCANNING",
+        overlayDesc1: "Conduct a strategic scan. Correctly classify internal capabilities (Strengths/Weaknesses) and external macro factors (Opportunities/Threats) into their SWOT zones. Read terms carefully; no color cues are provided.",
+        overlayTitle2: "STEP 3: PORTER'S GENERIC MATRIX POSITIONING",
+        overlayDesc2: "Map the competitive profiles. Position each business model correctly within Porter's Cost vs. Uniqueness generic quadrant grid to secure a defensible space.",
+        overlayTitle3: "STEP 4: APEX RETAILERS STRATEGIC TURNAROUND",
+        overlayDesc3: "Balance margins, HHI market structures, and corporate capability alignments over 8 quarters. Tap choice buttons below or swipe the card to direct the turnaround.",
+
+        // Step 1
+        s1Title: "Step 1: Strategy vs Tactics Altitude Alignment",
+        s1Desc: "Differentiate between overarching long-term vision and ground-level tactical workflows. Drag elements into the correct vessel.",
+        s1Success: "Perfect Sorting! You successfully separated 30,000-ft executive directions from ground-level functional operator campaigns.",
+        
+        // Step 2
+        s2Title: "Step 2: SWOT Force Mapping Matrix",
+        s2Desc: "Audit corporate assets and external factors. Drag the forces into Strengths, Weaknesses, Opportunities, or Threats.",
+        s2Success: "Analytical Mastery! You mapped the SWOT framework to match internal competencies with macro PESTLE variables.",
+        
+        // Step 3
+        s3Title: "Step 3: Porter's Generic Competitive Positioning",
+        s3Desc: "Position business unit models appropriately. Drag scenarios into Cost Leadership, Cost Focus, Differentiation, or Differentiation Focus.",
+        s3Success: "Strategic Alignment Secure! You matched Scope (Broad/Narrow) to competitive advantage source successfully.",
+        
+        // Step 4
+        s4Title: "Step 4: Apex Retailers Strategic Turnaround Balance",
+        s4Desc: "Directly swipe cards LEFT (Option A) or RIGHT (Option B), or tap options below. Keep Margins, HHI Share, and Capability above 40% over 8 quarters.",
+        s4Success: "Mission Complete! Your balanced turnaround strategy avoided a margin war, successfully transitioning Apex to specialized B2B markets.",
+        
+        s1ExpTitle: "Theoretical Core: Defining Strategy vs Tactics Altitude Maps",
+        s1ExpText: `
+          <p><b>Altitude Map Paradigm:</b> As curated by Michael Ranuka Gamage, corporate execution operates across varying altitudes:</p>
+          <ul>
+            <li><b>Strategy (30,000 ft):</b> Governed by the executive board. Sets the overarching scale and matches resources to dynamic external shifts. Answers: <i>Where do we compete, and how do we build a defensible moat?</i></li>
+            <li><b>Tactics (Ground Control):</b> Localized, functional operational steps executing specific milestones to support the larger strategy. Answers: <i>What immediate projects fulfill our strategic goals?</i></li>
+          </ul>
+          
+          <div style="background:#0F172A; padding:10px; border-radius:6px; margin:8px 0; border-left:3px solid var(--gold);">
+            <p><b>Glossary of Credentials & System Codes:</b></p>
+            <ul>
+              <li><b>CBMS:</b> Certificate in Business Management Skills (ව්‍යාපාර කළමනාකරණ කුසලතා සහතිකය).</li>
+              <li><b>CHRM:</b> Certificate in Human Resource Management Skills (මානව සම්පත් කළමනාකරණ කුසලතා සහතිකය).</li>
+              <li><b>CMS:</b> Certificate in Marketing Skills (අලෙවිකරණ කුසලතා සහතිකය).</li>
+              <li><b>KPI:</b> Key Performance Indicator (ප්‍රධාන කාර්ය සාධන දර්ශකය) - Quantified metrics that track corporate execution health.</li>
+            </ul>
+          </div>
+        `,
+        s2ExpTitle: "Theoretical Core: Environmental Analysis (SWOT & PESTLE)",
+        s2ExpText: `
+          <p><b>Scanning the Business Landscape:</b> Comprehensive audits separate factors into controllable internal fields and macro-environmental realities requiring adaptation:</p>
+          <ul>
+            <li><b>Internal Diagnostics (SWOT):</b> Strengths (e.g., specialized talent, proprietary tech) and Weaknesses (e.g., outdated facilities, skill gaps).</li>
+            <li><b>External Macro Factors (PESTLE):</b> Opportunities (e.g., unserved niches, tax rebates) and Threats (e.g., aggressive new entrants, rising raw material costs).</li>
+          </ul>
+
+          <div style="background:#0F172A; padding:10px; border-radius:6px; margin:8px 0; border-left:3px solid var(--gold);">
+            <p><b>Glossary of Structural Terms:</b></p>
+            <ul>
+              <li><b>SWOT:</b> Strengths, Weaknesses, Opportunities, Threats (ශක්තීන්, දුර්වලතා, අවස්ථා, තර්ජන).</li>
+              <li><b>PESTLE:</b> Political, Economic, Social, Technological, Legal, Environmental variables (දේශපාලනික, ආර්ථික, සමාජීය, තාක්ෂණික, නීතිමය සහ පාරිසරික විචල්‍යයන්).</li>
+            </ul>
+          </div>
+        `,
+        s3ExpTitle: "Theoretical Core: Porter's Generic Positioning Matrix",
+        s3ExpText: `
+          <p><b>Securing Defensible Market Space:</b> Michael Porter posits that organizations fail when they try to satisfy all demands, falling into the <i>stuck-in-the-middle</i> trap. High-performance units must declare explicit boundaries:</p>
+          <ul>
+            <li><b>Competitive Advantage Source:</b> Selecting either low cost (operational scale) or uniqueness (premium customization).</li>
+            <li><b>Strategic Target Scope:</b> Targeting either a broad, industry-wide demographic or a narrow, highly tailored niche.</li>
+          </ul>
+        `,
+        s4ExpTitle: "Theoretical Core: Turnaround Performance & HHI Concentration",
+        s4ExpText: `
+          <p><b>Sustainable Strategic Moats:</b> When executing turnaround maneuvers, firms must assess market concentration and value-creation ratios:</p>
+          <div style="background:#0F172A; padding:10px; border-radius:6px; margin:8px 0; border-left:3px solid var(--gold);">
+            <p><b>1. Herfindahl-Hirschman Index (HHI):</b> Measures structural concentration by squaring market share percentage of all rivals:</p>
+            <div class="math-block">
+              HHI = S<sub>1</sub><sup>2</sup> + S<sub>2</sub><sup>2</sup> + ... + S<sub>n</sub><sup>2</sup>
+            </div>
+            <p>HHI &lt; 1,500 represents safe, fragmented markets. HHI &gt; 2,500 indicates concentrated barriers to entry.</p>
+          </div>
+          <div style="background:#0F172A; padding:10px; border-radius:6px; margin:8px 0; border-left:3px solid var(--gold);">
+            <p><b>2. CLV/CAC Strategic Health:</b> Customer Lifetime Value divided by Customer Acquisition Cost must satisfy:</p>
+            <div class="math-block">
+              Ratio = CLV / CAC &gt; 3.0
+            </div>
+          </div>
+
+          <div style="background:#0F172A; padding:10px; border-radius:6px; margin:8px 0; border-left:3px solid var(--gold);">
+            <p><b>Glossary of Turnaround Terms & Acronyms:</b></p>
+            <ul>
+              <li><b>B2B (Business-to-Business):</b> Transactions and commerce executed directly between corporate entities rather than retail consumers (ව්‍යාපාරයෙන් ව්‍යාපාරයට).</li>
+              <li><b>SME (Small and Medium Enterprises):</b> Lean, highly targeted business demographics with restricted overhead constraints (සුළු හා මධ්‍ය පරිමාණ ව්‍යවසාය).</li>
+              <li><b>HHI (Herfindahl-Hirschman Index):</b> The quantitative sum of squared competitor shares measuring concentration structures (හර්ෆින්ඩල්-හර්ෂ්මන් දර්ශකය).</li>
+              <li><b>CLV (Customer Lifetime Value):</b> Projected cumulative revenue yielded from a single consumer relationship over time (පාරිභෝගික ජීවිත කාලීන වටිනාකම).</li>
+              <li><b>CAC (Customer Acquisition Cost):</b> Direct marketing, promotional, and onboarding expense allocated to secure a new client (පාරිභෝගික අත්පත් කර ගැනීමේ පිරිවැය).</li>
+              <li><b>R&D (Research & Development):</b> Financial investments devoted to portal tech innovations and pipeline developments (පර්යේෂණ සහ සංවර්ධන කටයුතු).</li>
+            </ul>
+          </div>
+        `
+      },
+      si: {
+        brand: "OBISL ක්‍රීඩාශීලී ඉගෙනුම",
+        footer: "OBISL කැම්පස් | මයිකල් රනුක ගමගේ මහතාගේ සංකල්පයකි | CBMS / CHRM / CMS",
+        tab1: "උපායමාර්ගය සහ උපක්‍රම",
+        tab2: "SWOT සහ PESTLE",
+        tab3: "පෝටර්ගේ න්‍යාසය",
+        tab4: "Apex පෙරළිය",
+        next: "මීළඟ පියවර →",
+        expand: "න්‍යායාත්මක විශ්ලේෂණය",
+        collapse: "පැනලය වසන්න",
+        resetBtn: "නැවත සකසන්න",
+        congrats: "ප්‍රවීණතා සහතිකය හිමි කරගන්න",
+        certTitle: "OBISL වෘත්තීය ප්‍රවීණතා සහතිකය",
+        certBody: "මෙමගින් සහතික කරනු ලබන්නේ පහත සඳහන් මොඩියුලය සාර්ථකව නිමකර ප්‍රවීණත්වය තහවුරු කර ඇති බවයි:",
+        certSignature: "මයිකල් රනුක ගමගේ",
+        certDirector: "ලින්කන් විශ්වවිද්‍යාලයේ (LUC) ආචාර්ය උපාධි අපේක්ෂක",
+        close: "වසන්න",
+        prepareTitle: "අභියෝගය සූදානම් කරන්න",
+        prepareDesc: "න්‍යායාත්මක පදනම සහ පියවර පිළිබඳ උපදෙස් ප්‍රවේශමෙන් කියවා සූදානම් වන්න. ඔබ සූදානම් වූ පසු ක්‍රීඩාව ආරම්භ කිරීමට පහත බොත්තම ඔබන්න.",
+        startBtn: "🚀 අභියෝගය අරඹන්න",
+        
+        // Step overlays
+        overlayTitle0: "පියවර 1: උපායමාර්ග සහ කෙටිකාලීන උපක්‍රම වර්ග කිරීම",
+        overlayDesc0: "මෙහෙයුම් මට්ටම් විශ්ලේෂණය කරන්න. ආයතනික ක්‍රියාකාරකම් අදාළ කාණ්ඩයට ඇද දමන්න. උපායමාර්ගය (Strategy) මගින් දිගුකාලීන දැක්ම ද, උපක්‍රම (Tactics) මගින් කෙටිකාලීන මෙහෙයුම් ද නිරූපණය වේ. වර්ණ ආධාරක ඉවත් කර ඇත.",
+        overlayTitle1: "පියවර 2: පාරිසරික SWOT විශ්ලේෂණය",
+        overlayDesc1: "ක්‍රමෝපායික විශ්ලේෂණයක් සිදු කරන්න. අභ්‍යන්තර සාධක (ශක්තීන්/දුර්වලතා) සහ බාහිර සාර්ව PESTLE පරිසර තත්ත්වයන් (අවස්ථා/තර්ජන) නිවැරදිව SWOT කලාපවලට ඇද දමන්න.",
+        overlayTitle2: "පියවර 3: පෝටර්ගේ පොදු උපායමාර්ග ස්ථානගත කිරීම",
+        overlayDesc2: "ව්‍යාපාරික ආකෘතීන් පෝටර්ගේ පිරිවැය සහ සුවිශේෂීත්වය අනුව නිවැරදි කලාපයේ ස්ථානගත කරන්න. ආරක්ෂිත වෙළඳපල පවුරක් ගොඩනැගීමට සුදුසුම කලාපය තෝරන්න.",
+        overlayTitle3: "පියවර 4: APEX උපායමාර්ගික ව්‍යාපාර පෙරළිය",
+        overlayDesc3: "Apex ආයතනයේ ලාභදායීතාවය, තරඟකාරිත්වය (HHI) සහ මානව සම්පත් පුහුණුව සමතුලිත කරන්න. කාඩ්පත වමට/දකුණට අදින්න හෝ තේරීම් තට්ටු කරන්න.",
+
+        // Step 1
+        s1Title: "පියවර 1: උපායමාර්ගය සහ උපක්‍රම (Strategy vs. Tactics)",
+        s1Desc: "දිගුකාලීන දැක්ම සහ කෙටිකාලීන මෙහෙයුම් කටයුතු අතර වෙනස හඳුනාගෙන ඒවා අදාළ බඳුන වෙත ඇද දමන්න.",
+        s1Success: "සාර්ථකයි! දිගුකාලීන ආයතනික දිශානතිය (30,000 ft) සහ දෛනික කෙටිකාලීන උපක්‍රම (Ground Control) නිවැරදිව වෙන්කරන ලදී.",
+        
+        // Step 2
+        s2Title: "පියවර 2: SWOT සහ PESTLE පාරිසරික විමර්ශනය",
+        s2Desc: "අභ්‍යන්තර හැකියාවන් සහ බාහිර පරිසර තත්ත්වයන් විශ්ලේෂණය කර, අදාළ සාධක SWOT quadrants වෙත ඇද දමන්න.",
+        s2Success: "විශ්ලේෂණ ප්‍රවීණතාවය! අභ්‍යන්තර සහ බාහිර සාර්ව පරිසර විචල්‍යයන් ඔබ සාර්ථකව වර්ග කරන ලදී.",
+        
+        // Step 3
+        s3Title: "පියවර 3: පෝටර්ගේ පොදු තරඟකාරී උපායමාර්ග",
+        s3Desc: "ආයතනයක් අතරමං වීමේ අවදානමෙන් (stuck-in-the-middle) බේරාගැනීමට ව්‍යාපාරික පැතිකඩ නිවැරදි පෝටර් කලාපයට ඇද දමන්න.",
+        s3Success: "උපායමාර්ගික සමපාතතාවය සුරක්ෂිතයි! තරඟකාරී විෂය පථය (Broad/Narrow) සහ වාසියේ ස්වභාවය නිවැරදිව ගැලපේ.",
+        
+        // Step 4
+        s4Title: "පියවර 4: Apex Retailers උපායමාර්ගික පෙරළිය",
+        s4Desc: "කාඩ්පත් වමට හෝ දකුණට අදින්න (Swipe) නැතහොත් තේරීම් බොත්තම් ඔබන්න. දර්ශක තුනම 40% ට ඉහළින් තබාගන්න.",
+        s4Success: "ක්‍රියාකාරී පෙරළිය සාර්ථකයි! උපායමාර්ගික පෙරළිය සාර්ථකව සිදු කරමින් Apex ආයතනය බංකොලොත්භාවයෙන් බේරාගන්නා ලදී.",
+        
+        s1ExpTitle: "න්‍යායාත්මක හරය: උපායමාර්ගය සහ උපක්‍රම මාලිමාව",
+        s1ExpText: `
+          <p><b>උපායමාර්ගය සහ උපක්‍රම (Strategy vs. Tactics):</b> මයිකල් රනුක ගමගේ මහතාගේ විග්‍රහයට අනුව ආයතනික ක්‍රියාකාරීත්වය මට්ටම් දෙකකි:</p>
+          <ul>
+            <li><b>උපායමාර්ගය (Strategy - 30,000 ft):</b> විධායක මණ්ඩලය මගින් මෙහෙයවේ. දිගුකාලීන දිශානතිය සහ සම්පත් පාරිසරික යථාර්ථයන් සමඟ ගලපයි.</li>
+            <li><b>උපක්‍රම (Tactics - Ground Control):</b> දෛනික කෙටිකාලීන මෙහෙයුම් කටයුතු (අලෙවිකරණ, මානව සම්පත්, මුල්‍ය) පාලනය කරයි.</li>
+          </ul>
+
+          <div style="background:#0F172A; padding:10px; border-radius:6px; margin:8px 0; border-left:3px solid var(--gold);">
+            <p><b>කෙටි යෙදුම් සහ අර්ථදැක්වීම්:</b></p>
+            <ul>
+              <li><b>CBMS:</b> Certificate in Business Management Skills (ව්‍යාපාර කළමනාකරණ කුසලතා සහතිකය).</li>
+              <li><b>CHRM:</b> Certificate in Human Resource Management Skills (මානව සම්පත් කළමනාකරණ කුසලතා සහතිකය).</li>
+              <li><b>CMS:</b> Certificate in Marketing Skills (අලෙවිකරණ කුසලතා සහතිකය).</li>
+              <li><b>KPI:</b> Key Performance Indicator (ප්‍රධාන කාර්ය සාධන දර්ශකය) - ආයතනික ක්‍රියාකාරීත්වය මනින දර්ශක.</li>
+            </ul>
+          </div>
+        `,
+        s2ExpTitle: "න්‍යායාත්මක හරය: පරිසර විමර්ශනය (SWOT & PESTLE)",
+        s2ExpText: `
+          <p><b>පාරිසරික විමර්ශනය:</b> ව්‍යාපාරික පරිසරය විශ්ලේෂණය කිරීමේදී අභ්‍යන්තර සහ බාහිර සාධක වෙන්කර හඳුනා ගැනීම අත්‍යවශ්‍ය වේ:</p>
+          <ul>
+            <li><b>අභ්‍යන්තර සාධක (Controllable):</b> ශක්තීන් (Strengths) සහ දුර්වලතා (Weaknesses).</li>
+            <li><b>බාහිර සාධක (Macro PESTLE):</b> අවස්ථා (Opportunities) සහ තර්ජන (Threats).</li>
+          </ul>
+
+          <div style="background:#0F172A; padding:10px; border-radius:6px; margin:8px 0; border-left:3px solid var(--gold);">
+            <p><b>කෙටි යෙදුම් සහ අර්ථදැක්වීම්:</b></p>
+            <ul>
+              <li><b>SWOT:</b> Strengths, Weaknesses, Opportunities, Threats (ශක්තීන්, දුර්වලතා, අවස්ථා, තර්ජන).</li>
+              <li><b>PESTLE:</b> Political, Economic, Social, Technological, Legal, Environmental (දේශපාලනික, ආර්ථික, සමාජීය, තාක්ෂණික, නීතිමය සහ පාරිසරික සාධක).</li>
+            </ul>
+          </div>
+        `,
+        s3ExpTitle: "න්‍යායාත්මක හරය: පෝටර්ගේ පොදු උපායමාර්ග",
+        s3ExpText: `
+          <p><b>පෝටර්ගේ පොදු උපායමාර්ග (Porter's Generic Strategies):</b> මයිකල් පෝටර්ට අනුව ආයතනයක් සාර්ථක වීමට නිශ්චිත සීමාවන් තෝරාගත යුතුය:</p>
+          <ul>
+            <li><b>तरඟකාරී වාසියේ ස්වභාවය:</b> අඩු පිරිවැය (Cost Leadership) හෝ සුවිශේෂී වටිනාකම (Differentiation) සැපයීම.</li>
+            <li><b>ඉලක්කගත විෂය පථය:</b> පුළුල් වෙළඳපලක් (Broad) හෝ සීමිත නිකේතනයක් (Narrow Target) ඉලක්ක කිරීම.</li>
+          </ul>
+        `,
+        s4ExpTitle: "තිරසාර පෙරළියක මිනුම්දඬු සහ කෙටි යෙදුම්",
+        s4ExpText: `
+          <p><b>තිරසාර පෙරළියක මිනුම්දඬු:</b></p>
+          <div style="background:#0F172A; padding:10px; border-radius:6px; margin:8px 0; border-left:3px solid var(--gold);">
+            <p><b>1. Herfindahl-Hirschman Index (HHI):</b> වෙළඳපල තරඟකාරිත්වය මනිනු ලබයි. සියලුම තරඟකරුවන්ගේ වෙළඳපල කොටස්වල වර්ගයන්හි එකතුව මගින් ගණනය කෙරේ.</p>
+          </div>
+
+          <div style="background:#0F172A; padding:10px; border-radius:6px; margin:8px 0; border-left:3px solid var(--gold);">
+            <p><b>කෙටි යෙදුම් සහ අර්ථදැක්වීම්:</b></p>
+            <ul>
+              <li><b>B2B (ව්‍යාපාරයෙන් ව්‍යාපාරයට):</b> ව්‍යාපාරික ආයතන දෙකක් අතර සෘජුව සිදුවන වාණිජ ගනුදෙනු සහ සබඳතා.</li>
+              <li><b>SME (සුළු හා මධ්‍ය පරිමාණ ව්‍යවසාය):</b> සීමිත පිරිවැයක් යටතේ ක්‍රියාත්මක වන කුඩා ව්‍යාපාර අංශය.</li>
+              <li><b>HHI (හර්ෆින්ඩල්-හර්ෂ්මන් දර්ශකය):</b> වෙළඳපල සාන්ද්‍රණය සහ තරඟකාරී ව්‍යුහය මනින ගණිතමය දර්ශකයකි.</li>
+              <li><b>CLV (පාරිභෝගික ජීවිත කාලීන වටිනාකම):</b> පාරිභෝගිකයෙකුගෙන් ආයතනයකට ලැබිය හැකි සමස්ත ආදායම් වටිනාකම.</li>
+              <li><b>CAC (පාරිභෝගික අත්පත් කර ගැනීමේ පිරිවැය):</b> නව ගනුදෙනුකරුවෙකු ආයතනය වෙත ආකර්ෂණය කර ගැනීමට වැයවන පිරිවැය.</li>
+              <li><b>R&D (පර්යේෂණ සහ සංවර්ධන කටයුතු):</b> නව තාක්ෂණික පද්ධති සහ සේවාවන් සංවර්ධනයට කරන ආයෝජනයන්.</li>
+            </ul>
+          </div>
+        `
+      }
+    };
+
+    // ============================================================================
+    // 3. DECISION CARDS DATABASE (Step 4 Balanced Macro-Simulator)
+    // ============================================================================
+    const tblCards = [
+      {
+        topicEn: "Store Footprint",
+        topicSi: "වෙළඳසැල් ව්‍යුහය",
+        textEn: "Shutter 20 underperforming storefronts to lower brick-and-mortar real estate overheads by 45%?",
+        textSi: "පිරිවැය 45% කින් අඩු කර ගැනීමට රට පුරා ඇති පාඩු ලබන වෙළඳසැල් 20 ක් වසා දමමුද?",
+        optA_En: "Shutter 20 stores",
+        optA_Si: "වෙළඳසැල් 20 වැසීම",
+        optB_En: "Maintain all 45 open",
+        optB_Si: "සියලුම වෙළඳසැල් විවෘතව තැබීම",
+        impactA: { margins: 25, hhi: -10, capability: 5 },
+        impactB: { margins: -25, hhi: 15, capability: -10 }
+      },
+      {
+        topicEn: "Staff Retraining",
+        topicSi: "මානව සම්පත් පුහුණුව",
+        textEn: "Retrain retail floor staff into proactive B2B corporate account managers?",
+        textSi: "වෙළඳසැල් සේවකයින් ආයතනික B2B ගනුදෙනුකරුවන් කළමනාකරණය කිරීමට පුහුණු කරමුද?",
+        optA_En: "Invest in training",
+        optA_Si: "පුහුණුව සඳහා ආයෝජනය",
+        optB_En: "Hire expensive external team",
+        optB_Si: "බාහිරින් සේවකයින් බඳවා ගැනීම",
+        impactA: { margins: -10, hhi: 5, capability: 30 },
+        impactB: { margins: -20, hhi: 15, capability: -10 }
+      },
+      {
+        topicEn: "Procurement Portal",
+        topicSi: "Procurement ද්වාරය",
+        textEn: "Launch automated B2B procurement portal allowing custom rapid SME workspace deliveries?",
+        textSi: "කුඩා ව්‍යාපාර (SMEs) සඳහා වේගවත් සැපයුම් ද්වාරයක් ආරම්භ කරමුද?",
+        optA_En: "Launch Portal now",
+        optA_Si: "Procurement ද්වාරය දියත් කිරීම",
+        optB_En: "Stick to physical purchase",
+        optB_Si: "සාමාන්‍ය මිලදී ගැනීම්",
+        impactA: { margins: -15, hhi: 25, capability: 20 },
+        impactB: { margins: -5, hhi: -20, capability: -15 }
+      },
+      {
+        topicEn: "Target Positioning Pivot",
+        topicSi: "වෙළඳපල ස්ථානගත කිරීම",
+        textEn: "Pivot fully from consumer broad pricing war to customized premium SME partner?",
+        textSi: "පුළුල් පාරිභෝගික මිල යුද්ධයෙන් ඉවත්ව කුඩා ව්‍යාපාර සඳහා සුවිශේෂී සේවාවන් සපයමුද?",
+        optA_En: "Focused Differentiation Pivot",
+        optA_Si: "සුවිශේෂී සේවා සැපයුම",
+        optB_En: "Broad Price Match promotion",
+        optB_Si: "මිල ගැලපුම් ප්‍රවර්ධනය",
+        impactA: { margins: 20, hhi: -5, capability: 10 },
+        impactB: { margins: -25, hhi: 20, capability: -10 }
+      },
+      {
+        topicEn: "HHI Market Consolidation",
+        topicSi: "HHI වෙළඳපල සාන්ද්‍රණය",
+        textEn: "Acquire local regional distributor to secure key supply channels (Impacts HHI concentration)?",
+        textSi: "සැපයුම් ජාලය ශක්තිමත් කිරීමට ප්‍රාදේශීය බෙදාහැරීම් ආයතනයක් මිලදී ගමුද?",
+        optA_En: "Acquire distributor",
+        optA_Si: "ආයතනය මිලදී ගැනීම",
+        optB_En: "Use open supply market",
+        optB_Si: "පොදු වෙළඳපල භාවිතය",
+        impactA: { margins: -15, hhi: 30, capability: 5 },
+        impactB: { margins: 10, hhi: -25, capability: -5 }
+      },
+      {
+        topicEn: "Logistics Redistribution",
+        topicSi: "ප්‍රවාහන ප්‍රශස්තකරණය",
+        textEn: "Convert redundant closed store spaces into urban rapid fulfillment hubs?",
+        textSi: "වසා දැමූ වෙළඳසැල් ප්‍රදේශ වේගවත් බෙදාහැරීම් මධ්‍යස්ථාන බවට පත්කරමුද?",
+        optA_En: "Build urban hubs",
+        optA_Si: "බෙදාහැරීම් මධ්‍යස්ථාන තැනීම",
+        optB_En: "Outsource final delivery",
+        optB_Si: "ප්‍රවාහනය බාහිරින් ලබාගැනීම",
+        impactA: { margins: -10, hhi: 15, capability: 20 },
+        impactB: { margins: -5, hhi: -10, capability: -15 }
+      },
+      {
+        topicEn: "R&D Portal Optimization",
+        topicSi: "තාක්ෂණික අයවැය",
+        textEn: "Redirect 15% of underutilized retail facility maintenance budget directly to portal UI optimization?",
+        textSi: "නඩත්තු අයවැයෙන් 15% ක් B2B ද්වාරය සංවර්ධනය කිරීමට යොමුකරමුද?",
+        optA_En: "Redirect 15% to Portal",
+        optA_Si: "අයවැය ප්‍රතිපාදනය",
+        optB_En: "Keep general retail reserves",
+        optB_Si: "සාමාන්‍ය නඩත්තු අයවැය",
+        impactA: { margins: 15, hhi: 5, capability: 15 },
+        impactB: { margins: -10, hhi: -5, capability: -15 }
+      },
+      {
+        topicEn: "SME Package Promotion",
+        topicSi: "කුඩා ව්‍යාපාර අලෙවිකරණය",
+        textEn: "Launch specialized B2B office workspace bundles targeting paperless digital startups?",
+        textSi: "කඩදාසි රහිත ඩිජිටල් ව්‍යාපාර සඳහා කාර්යාල සැපයුම් ඇසුරුම් හඳුන්වා දෙමුද?",
+        optA_En: "Launch Workspace bundles",
+        optA_Si: "ඇසුරුම් දියත් කිරීම",
+        optB_En: "Maintain catalog defaults",
+        optB_Si: "සාමාන්‍ය භාණ්ඩ නාමාවලිය",
+        impactA: { margins: 15, hhi: 15, capability: 5 },
+        impactB: { margins: -10, hhi: -15, capability: -5 }
+      }
+    ];
+
+    // ============================================================================
+    // 4. CORE AUDIO SYNTHESIS SYSTEM
+    // ============================================================================
+    function playSound(type) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        
+        if (type === 'success') {
+          const osc = audioCtx.createOscillator();
+          const gainNode = audioCtx.createGain();
+          osc.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(1046.50, now + 0.15);
+          gainNode.gain.setValueAtTime(0.08, now);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } else if (type === 'error') {
+          const osc = audioCtx.createOscillator();
+          const gainNode = audioCtx.createGain();
+          osc.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(150, now);
+          osc.frequency.linearRampToValueAtTime(80, now + 0.18);
+          gainNode.gain.setValueAtTime(0.08, now);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+          osc.start(now);
+          osc.stop(now + 0.18);
+        } else if (type === 'complete') {
+          const notes = [261.63, 329.63, 392.00, 523.25];
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gainNode.gain.setValueAtTime(0.08, now + idx * 0.08);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.08 + 0.25);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.3);
+          });
+        }
+      } catch (err) {
+        // Fallback
+      }
+    }
+
+    // ============================================================================
+    // 5. RESPONSIVE GEOMETRY & RESIZER INITS (Uniform Colors, Deep Conceptual Labels)
+    // ============================================================================
+    function initEntities() {
+      const w = canvasState.width;
+      const h = canvasState.height;
+      if (w === 0 || h === 0) return;
+      
+      const rScale = Math.min(w, h);
+      
+      // Step 1: Sorting Nodes Set (Neutral Slate Colors, High Academic Strategy/Tactics dichotomy)
+      if (canvasState.step1.nodes.length === 0) {
+        const items = [
+          { id: 1, labelEn: "Asymmetric Moat Dev", labelSi: "අසමමිතික වෙළඳපල ආරක්ෂාව", cat: "strategy" },
+          { id: 2, labelEn: "Portfolio Risk Matching", labelSi: "අදාළ සම්පත් කළඹ ගැලපීම", cat: "strategy" },
+          { id: 3, labelEn: "Horizon Capacity Scan", labelSi: "දිගුකාලීන ධාරිතා සැලසුම්", cat: "strategy" },
+          { id: 4, labelEn: "Social Micro-Targeting", labelSi: "සමාජ මාධ්‍ය ප්‍රචාරණ කටයුතු", cat: "tactics" },
+          { id: 5, labelEn: "Storefront Floor Repairs", labelSi: "වෙළඳසැල් අලුත්වැඩියාව", cat: "tactics" },
+          { id: 6, labelEn: "Promo Price Matching", labelSi: "මිල ගැලපුම් ප්‍රවර්ධන", cat: "tactics" }
+        ];
+        
+        canvasState.step1.nodes = items.map((node, idx) => {
+          return {
+            ...node,
+            x: w * 0.15 + (idx % 3) * (w * 0.34) + (Math.random() - 0.5) * 15,
+            y: h * 0.12 + Math.floor(idx / 3) * (h * 0.16) + (Math.random() - 0.5) * 10,
+            r: Math.max(28, rScale * 0.085),
+            isDragging: false,
+            isDocked: false,
+            dockedBay: null,
+            isAnimatingBack: false,
+            animProgress: 0,
+            startX: 0, yStart: 0,
+            homeX: 0, homeY: 0,
+            // Audit requirement: Uniform challenge styling instead of dead-giveaway colors!
+            color: "#1E293B",
+            borderColor: "#D4AF37"
+          };
+        });
+        
+        canvasState.step1.nodes.forEach(n => {
+          n.homeX = n.x;
+          n.homeY = n.y;
+        });
+      } else {
+        const scaleX = w / (canvasState.lastW || w);
+        const scaleY = h / (canvasState.lastH || h);
+        canvasState.step1.nodes.forEach(n => {
+          n.x *= scaleX;
+          n.y *= scaleY;
+          n.homeX *= scaleX;
+          n.homeY *= scaleY;
+          n.r = Math.max(28, rScale * 0.085);
+        });
+      }
+      
+      canvasState.step1.bays = [
+        { id: "strategy", labelEn: "Strategy (30k ft)", labelSi: "උපායමාර්ගය (Strategy)", x: w * 0.27, y: h * 0.74, w: w * 0.44, h: h * 0.34, color: "rgba(212, 175, 55, 0.03)", border: "#D4AF37" },
+        { id: "tactics", labelEn: "Tactics (Ground)", labelSi: "උපක්‍රම (Tactics)", x: w * 0.73, y: h * 0.74, w: w * 0.44, h: h * 0.34, color: "rgba(13, 148, 136, 0.03)", border: "#0D9488" }
+      ];
+
+      // Step 2: SWOT Nodes Set (Color neutral, highly ambiguous without reading theoretical context)
+      if (canvasState.step2.nodes.length === 0) {
+        const swotItems = [
+          { id: 10, labelEn: "Proprietary AI Systems", labelSi: "හිමිකාර AI පද්ධතිය", cat: "S" },
+          { id: 11, labelEn: "Fleet Depreciation", labelSi: "පැරණි වාහන ක්ෂයවීම්", cat: "W" },
+          { id: 12, labelEn: "Unserved SME Logistics Gaps", labelSi: "B2B සැපයුම් අවස්ථා", cat: "O" },
+          { id: 13, labelEn: "Carbon-Offset Taxes", labelSi: "නව හරිත කාබන් බදු", cat: "T" }
+        ];
+
+        canvasState.step2.nodes = swotItems.map((node, idx) => {
+          return {
+            ...node,
+            x: w * 0.18 + idx * (w * 0.21) + (Math.random() - 0.5) * 10,
+            y: h * 0.22,
+            r: Math.max(26, rScale * 0.08),
+            isDragging: false,
+            isDocked: false,
+            dockedBay: null,
+            isAnimatingBack: false,
+            animProgress: 0,
+            homeX: w * 0.18 + idx * (w * 0.21),
+            homeY: h * 0.22,
+            // Uniform dark styling - forces true comprehension
+            color: "#1E293B",
+            borderColor: "#D4AF37"
+          };
+        });
+      } else {
+        const scaleX = w / (canvasState.lastW || w);
+        const scaleY = h / (canvasState.lastH || h);
+        canvasState.step2.nodes.forEach(n => {
+          n.x *= scaleX;
+          n.y *= scaleY;
+          n.homeX *= scaleX;
+          n.homeY *= scaleY;
+          n.r = Math.max(26, rScale * 0.08);
+        });
+      }
+
+      const qW = w * 0.44;
+      const qH = h * 0.26;
+      canvasState.step2.bays = [
+        { id: "S", labelEn: "Strengths (S)", labelSi: "ශක්තීන් (S)", x: w * 0.27, y: h * 0.52, w: qW, h: qH, color: "rgba(16, 185, 129, 0.03)", border: "#10B981" },
+        { id: "W", labelEn: "Weaknesses (W)", labelSi: "දුර්වලතා (W)", x: w * 0.73, y: h * 0.52, w: qW, h: qH, color: "rgba(239, 68, 68, 0.03)", border: "#EF4444" },
+        { id: "O", labelEn: "Opportunities (O)", labelSi: "අවස්ථා (O)", x: w * 0.27, y: h * 0.82, w: qW, h: qH, color: "rgba(59, 130, 246, 0.03)", border: "#3B82F6" },
+        { id: "T", labelEn: "Threats (T)", labelSi: "තර්ජන (T)", x: w * 0.73, y: h * 0.82, w: qW, h: qH, color: "rgba(245, 158, 11, 0.03)", border: "#F59E0B" }
+      ];
+
+      // Step 3: Porter's Nodes Set (Completely neutralized to test Cost vs Differentiation positioning boundaries)
+      if (canvasState.step3.nodes.length === 0) {
+        const porterItems = [
+          { id: 20, labelEn: "National Low-Cost Airline", labelSi: "ජාතික අඩු පිරිවැය ගුවන්", cat: "CL" },
+          { id: 21, labelEn: "Bespoke Fashion Atelier", labelSi: "සුවිශේෂී විලාසිතා මැදුර", cat: "D" },
+          { id: 22, labelEn: "Cheap Hikers Cabin", labelSi: "සීමිත අඩු මිල නවාතැන්", cat: "CF" },
+          { id: 23, labelEn: "Custom Neuro-Clinic", labelSi: "සුවිශේෂී ස්නායු සායනය", cat: "DF" }
+        ];
+
+        canvasState.step3.nodes = porterItems.map((node, idx) => {
+          return {
+            ...node,
+            x: w * 0.18 + idx * (w * 0.21) + (Math.random() - 0.5) * 10,
+            y: h * 0.22,
+            r: Math.max(26, rScale * 0.08),
+            isDragging: false,
+            isDocked: false,
+            dockedBay: null,
+            isAnimatingBack: false,
+            animProgress: 0,
+            homeX: w * 0.18 + idx * (w * 0.21),
+            homeY: h * 0.22,
+            color: "#1E293B",
+            borderColor: "#D4AF37"
+          };
+        });
+      } else {
+        const scaleX = w / (canvasState.lastW || w);
+        const scaleY = h / (canvasState.lastH || h);
+        canvasState.step3.nodes.forEach(n => {
+          n.x *= scaleX;
+          n.y *= scaleY;
+          n.homeX *= scaleX;
+          n.homeY *= scaleY;
+          n.r = Math.max(26, rScale * 0.08);
+        });
+      }
+
+      canvasState.step3.bays = [
+        { id: "CL", labelEn: "Cost Leadership", labelSi: "පිරිවැය නායකත්වය", x: w * 0.27, y: h * 0.52, w: qW, h: qH, color: "rgba(244, 63, 94, 0.03)", border: "#F43F5E" },
+        { id: "D", labelEn: "Differentiation", labelSi: "විභේදනය", x: w * 0.73, y: h * 0.52, w: qW, h: qH, color: "rgba(59, 130, 246, 0.03)", border: "#3B82F6" },
+        { id: "CF", labelEn: "Cost Focus", labelSi: "ඉලක්කගත පිරිවැය", x: w * 0.27, y: h * 0.82, w: qW, h: qH, color: "rgba(234, 179, 8, 0.03)", border: "#EAB308" },
+        { id: "DF", labelEn: "Differentiation Focus", labelSi: "ඉලක්කගත විභේදනය", x: w * 0.73, y: h * 0.82, w: qW, h: qH, color: "rgba(168, 85, 247, 0.03)", border: "#A855F7" }
+      ];
+
+      canvasState.lastW = w;
+      canvasState.lastH = h;
+    }
+
+    function resizeCanvas() {
+      const container = document.getElementById('canvas-container');
+      if (!container || !canvas) return;
+      
+      const dpr = window.devicePixelRatio || 1;
+      const rect = container.getBoundingClientRect();
+      
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+      
+      canvas.style.width = `${rect.width}px`;
+      canvas.style.height = `${rect.height}px`;
+      
+      canvasState.width = rect.width;
+      canvasState.height = rect.height;
+      
+      initEntities();
+    }
+
+    // ============================================================================
+    // 6. TOUCH GESTURE INTERACTION ARCHITECTURE
+    // ============================================================================
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function onPointerDown(e) {
+      if (e.cancelable) e.preventDefault();
+      
+      mouseState.isDown = true;
+      const pos = getPointerPos(e);
+      mouseState.x = pos.x;
+      mouseState.y = pos.y;
+
+      const currentStep = canvasState[`step${activeStepIndex + 1}`];
+      if (currentStep && !currentStep.gameStarted) {
+        return; 
+      }
+
+      if (activeStepIndex === 0) {
+        for (let i = canvasState.step1.nodes.length - 1; i >= 0; i--) {
+          const n = canvasState.step1.nodes[i];
+          const dist = Math.hypot(n.x - pos.x, n.y - pos.y);
+          if (dist < n.r + 5) {
+            mouseState.draggedEntity = n;
+            mouseState.offsetX = pos.x - n.x;
+            mouseState.offsetY = pos.y - n.y;
+            n.isDragging = true;
+            n.isDocked = false;
+            n.dockedBay = null;
+            n.isAnimatingBack = false;
+            break;
+          }
+        }
+      } else if (activeStepIndex === 1) {
+        for (let i = canvasState.step2.nodes.length - 1; i >= 0; i--) {
+          const n = canvasState.step2.nodes[i];
+          const dist = Math.hypot(n.x - pos.x, n.y - pos.y);
+          if (dist < n.r + 5) {
+            mouseState.draggedEntity = n;
+            mouseState.offsetX = pos.x - n.x;
+            mouseState.offsetY = pos.y - n.y;
+            n.isDragging = true;
+            n.isDocked = false;
+            n.dockedBay = null;
+            n.isAnimatingBack = false;
+            break;
+          }
+        }
+      } else if (activeStepIndex === 2) {
+        for (let i = canvasState.step3.nodes.length - 1; i >= 0; i--) {
+          const n = canvasState.step3.nodes[i];
+          const dist = Math.hypot(n.x - pos.x, n.y - pos.y);
+          if (dist < n.r + 5) {
+            mouseState.draggedEntity = n;
+            mouseState.offsetX = pos.x - n.x;
+            mouseState.offsetY = pos.y - n.y;
+            n.isDragging = true;
+            n.isDocked = false;
+            n.dockedBay = null;
+            n.isAnimatingBack = false;
+            break;
+          }
+        }
+      }
+    }
+
+    function onPointerMove(e) {
+      if (!mouseState.isDown) return;
+      if (e.cancelable) e.preventDefault();
+      
+      const pos = getPointerPos(e);
+
+      const currentStep = canvasState[`step${activeStepIndex + 1}`];
+      if (currentStep && !currentStep.gameStarted) return;
+
+      if (mouseState.draggedEntity) {
+        const ent = mouseState.draggedEntity;
+        ent.x = pos.x - mouseState.offsetX;
+        ent.y = pos.y - mouseState.offsetY;
+        
+        ent.x = Math.max(ent.r, Math.min(canvasState.width - ent.r, ent.x));
+        ent.y = Math.max(ent.r, Math.min(canvasState.height - ent.r, ent.y));
+      }
+      
+      mouseState.x = pos.x;
+      mouseState.y = pos.y;
+    }
+
+    function onPointerUp(e) {
+      if (!mouseState.isDown) return;
+      if (e.cancelable) e.preventDefault();
+      
+      mouseState.isDown = false;
+
+      if (mouseState.draggedEntity) {
+        const n = mouseState.draggedEntity;
+        n.isDragging = false;
+        
+        let dropped = false;
+        const currentBays = canvasState[`step${activeStepIndex + 1}`].bays;
+
+        for (const bay of currentBays) {
+          const hw = bay.w / 2;
+          const hh = bay.h / 2;
+          if (n.x >= bay.x - hw && n.x <= bay.x + hw && n.y >= bay.y - hh && n.y <= bay.y + hh) {
+            if (n.cat === bay.id) {
+              n.isDocked = true;
+              n.dockedBay = bay.id;
+              n.x = bay.x + (Math.random() - 0.5) * (bay.w * 0.3);
+              n.y = bay.y + (Math.random() - 0.5) * (bay.h * 0.25);
+              dropped = true;
+              triggerParticles(n.x, n.y, bay.border, 12);
+              playSound('success');
+              break;
+            } else {
+              playSound('error');
+              triggerParticles(n.x, n.y, '#EF4444', 15);
+              n.isAnimatingBack = true;
+              n.animProgress = 0;
+              break;
+            }
+          }
+        }
+        
+        if (!dropped && !n.isAnimatingBack) {
+          n.isAnimatingBack = true;
+          n.animProgress = 0;
+        }
+
+        if (activeStepIndex === 0) checkStep1Completion();
+        else if (activeStepIndex === 1) checkStep2Completion();
+        else if (activeStepIndex === 2) checkStep3Completion();
+      }
+
+      mouseState.draggedEntity = null;
+    }
+
+    // Swipe mechanics setup for mobile-friendly Turnaround Simulator card
+    function setupSwipeCardListeners() {
+      const card = document.getElementById('tbl-decision-card');
+      if (!card) return;
+
+      const overlayL = document.getElementById('swipe-overlay-left');
+      const overlayR = document.getElementById('swipe-overlay-right');
+
+      function handleStart(e) {
+        if (!canvasState.step4.gameStarted || canvasState.successTriggered[3]) return;
+        const touch = e.touches ? e.touches[0] : e;
+        swipeState.startX = touch.clientX;
+        swipeState.startY = touch.clientY;
+        swipeState.isDragging = true;
+        card.style.transition = 'none';
+      }
+
+      function handleMove(e) {
+        if (!swipeState.isDragging) return;
+        const touch = e.touches ? e.touches[0] : e;
+        swipeState.currentX = touch.clientX;
+        swipeState.currentY = touch.clientY;
+
+        const deltaX = swipeState.currentX - swipeState.startX;
+        const deltaY = swipeState.currentY - swipeState.startY;
+
+        const rotate = deltaX * 0.08;
+        card.style.transform = `translate3d(${deltaX}px, ${deltaY * 0.2}px, 0) rotate(${rotate}deg)`;
+
+        if (deltaX < -50) {
+          overlayL.style.opacity = Math.min(1, Math.abs(deltaX) / 150);
+          overlayR.style.opacity = 0;
+        } else if (deltaX > 50) {
+          overlayR.style.opacity = Math.min(1, Math.abs(deltaX) / 150);
+          overlayL.style.opacity = 0;
+        } else {
+          overlayL.style.opacity = 0;
+          overlayR.style.opacity = 0;
+        }
+      }
+
+      function handleEnd() {
+        if (!swipeState.isDragging) return;
+        swipeState.isDragging = false;
+        
+        const deltaX = swipeState.currentX - swipeState.startX;
+        card.style.transition = 'transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.2s';
+        
+        overlayL.style.opacity = 0;
+        overlayR.style.opacity = 0;
+
+        if (deltaX < -100) {
+          selectTblChoice('A');
+        } else if (deltaX > 100) {
+          selectTblChoice('B');
+        } else {
+          card.style.transform = 'translate3d(0, 0, 0) rotate(0deg)';
+        }
+      }
+
+      // Re-assign listeners safely
+      card.replaceWith(card.cloneNode(true));
+      const newCard = document.getElementById('tbl-decision-card');
+
+      newCard.addEventListener('mousedown', handleStart);
+      window.addEventListener('mousemove', handleMove);
+      window.addEventListener('mouseup', handleEnd);
+
+      newCard.addEventListener('touchstart', handleStart, { passive: true });
+      window.addEventListener('touchmove', handleMove, { passive: true });
+      window.addEventListener('touchend', handleEnd, { passive: true });
+    }
+
+    // ============================================================================
+    // 7. PARTICLE ENGINE SYSTEMS
+    // ============================================================================
+    function triggerParticles(x, y, color, count = 10) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.5 + Math.random() * 3.5;
+        canvasState.particles.push({
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: 2 + Math.random() * 3,
+          color: color,
+          alpha: 1,
+          decay: 0.025 + Math.random() * 0.025
+        });
+      }
+    }
+
+    function updateParticles() {
+      for (let i = canvasState.particles.length - 1; i >= 0; i--) {
+        const p = canvasState.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= p.decay;
+        if (p.alpha <= 0) {
+          canvasState.particles.splice(i, 1);
+        }
+      }
+    }
+
+    function drawParticles() {
+      canvasState.particles.forEach(p => {
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    // ============================================================================
+    // 8. RENDER LOOP RUNTIME
+    // ============================================================================
+    function render() {
+      canvasState.animationTime += 0.02;
+      ctx.clearRect(0, 0, canvasState.width, canvasState.height);
+      
+      const currentNodes = canvasState[`step${activeStepIndex + 1}`].nodes;
+      if (currentNodes) {
+        currentNodes.forEach(n => {
+          if (n.isAnimatingBack) {
+            n.animProgress += 0.085;
+            if (n.animProgress >= 1) {
+              n.animProgress = 1;
+              n.isAnimatingBack = false;
+              n.x = n.homeX;
+              n.y = n.homeY;
+            } else {
+              const t = n.animProgress;
+              const ease = t * (2 - t);
+              n.x = n.x + (n.homeX - n.x) * ease;
+              n.y = n.y + (n.homeY - n.y) * ease;
+            }
+          }
+        });
+      }
+
+      switch (activeStepIndex) {
+        case 0: drawStep1(); break;
+        case 1: drawStep2(); break;
+        case 2: drawStep3(); break;
+        case 3: drawStep4(); break;
+      }
+      
+      updateParticles();
+      drawParticles();
+      
+      canvasState.animationId = requestAnimationFrame(render);
+    }
+
+    // ============================================================================
+    // 9. STEP CANVAS DRAWING IMPLEMENTATIONS (Advanced Graphics, Uniform Coloration)
+    // ============================================================================
+    
+    // Step 1 - Strategy vs Tactics Sorting Game
+    function drawStep1() {
+      const w = canvasState.width;
+      const h = canvasState.height;
+      
+      canvasState.step1.bays.forEach(bay => {
+        ctx.save();
+        
+        // Custom Hover Glow System: Detect if currently dragged node sits inside this bay boundaries
+        let isHovered = false;
+        if (mouseState.draggedEntity && mouseState.draggedEntity.cat === bay.id) {
+          const de = mouseState.draggedEntity;
+          const hw = bay.w / 2;
+          const hh = bay.h / 2;
+          if (de.x >= bay.x - hw && de.x <= bay.x + hw && de.y >= bay.y - hh && de.y <= bay.y + hh) {
+            isHovered = true;
+          }
+        }
+
+        ctx.fillStyle = bay.color;
+        ctx.strokeStyle = isHovered ? "#FFFFFF" : bay.border;
+        ctx.lineWidth = isHovered ? 4 : 2.5;
+        ctx.setLineDash(isHovered ? [] : [6, 4]);
+        
+        const hw = bay.w / 2;
+        const hh = bay.h / 2;
+        
+        ctx.beginPath();
+        ctx.roundRect(bay.x - hw, bay.y - hh, bay.w, bay.h, 12);
+        ctx.fill();
+        ctx.stroke();
+        
+        ctx.fillStyle = isHovered ? "#FFFFFF" : bay.border;
+        ctx.font = "bold 11px 'Noto Sans', 'Noto Sans Sinhala', sans-serif";
+        ctx.textAlign = "center";
+        const txt = currentLang === 'en' ? bay.labelEn : bay.labelSi;
+        ctx.fillText(txt, bay.x, bay.y - hh + 20);
+        ctx.restore();
+      });
+
+      canvasState.step1.nodes.forEach(n => {
+        ctx.save();
+        if (n.isDragging) {
+          ctx.shadowColor = "#D4AF37";
+          ctx.shadowBlur = 18;
+        } else {
+          ctx.shadowColor = "rgba(0,0,0,0.5)";
+          ctx.shadowBlur = 6;
+        }
+        
+        // Solid uniform styling - removes obvious colors
+        ctx.fillStyle = n.color;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fill();
+        
+        ctx.strokeStyle = n.isDragging ? "#FFFFFF" : n.borderColor;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 9px 'Noto Sans', 'Noto Sans Sinhala', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        
+        const text = currentLang === 'en' ? n.labelEn : n.labelSi;
+        wrapText(ctx, text, n.x, n.y, n.r * 1.6, 11);
+        ctx.restore();
+      });
+    }
+
+    // Step 2 - SWOT Force Mapping Grid
+    function drawStep2() {
+      const w = canvasState.width;
+      const h = canvasState.height;
+
+      canvasState.step2.bays.forEach(bay => {
+        ctx.save();
+
+        let isHovered = false;
+        if (mouseState.draggedEntity && mouseState.draggedEntity.cat === bay.id) {
+          const de = mouseState.draggedEntity;
+          const hw = bay.w / 2;
+          const hh = bay.h / 2;
+          if (de.x >= bay.x - hw && de.x <= bay.x + hw && de.y >= bay.y - hh && de.y <= bay.y + hh) {
+            isHovered = true;
+          }
+        }
+
+        ctx.fillStyle = bay.color;
+        ctx.strokeStyle = isHovered ? "#FFFFFF" : bay.border;
+        ctx.lineWidth = isHovered ? 4 : 2.5;
+        ctx.setLineDash(isHovered ? [] : [6, 4]);
+
+        const hw = bay.w / 2;
+        const hh = bay.h / 2;
+
+        ctx.beginPath();
+        ctx.roundRect(bay.x - hw, bay.y - hh, bay.w, bay.h, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isHovered ? "#FFFFFF" : bay.border;
+        ctx.font = "bold 11px 'Noto Sans', 'Noto Sans Sinhala', sans-serif";
+        ctx.textAlign = "center";
+        const txt = currentLang === 'en' ? bay.labelEn : bay.labelSi;
+        ctx.fillText(txt, bay.x, bay.y - hh + 18);
+        ctx.restore();
+      });
+
+      canvasState.step2.nodes.forEach(n => {
+        ctx.save();
+        if (n.isDragging) {
+          ctx.shadowColor = "#D4AF37";
+          ctx.shadowBlur = 18;
+        } else {
+          ctx.shadowColor = "rgba(0,0,0,0.5)";
+          ctx.shadowBlur = 6;
+        }
+
+        ctx.fillStyle = n.color;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = n.isDragging ? "#FFFFFF" : n.borderColor;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 9px 'Noto Sans', 'Noto Sans Sinhala', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        const text = currentLang === 'en' ? n.labelEn : n.labelSi;
+        wrapText(ctx, text, n.x, n.y, n.r * 1.6, 11);
+        ctx.restore();
+      });
+    }
+
+    // Step 3 - Porter's Generic Matrix
+    function drawStep3() {
+      const w = canvasState.width;
+      const h = canvasState.height;
+
+      canvasState.step3.bays.forEach(bay => {
+        ctx.save();
+
+        let isHovered = false;
+        if (mouseState.draggedEntity && mouseState.draggedEntity.cat === bay.id) {
+          const de = mouseState.draggedEntity;
+          const hw = bay.w / 2;
+          const hh = bay.h / 2;
+          if (de.x >= bay.x - hw && de.x <= bay.x + hw && de.y >= bay.y - hh && de.y <= bay.y + hh) {
+            isHovered = true;
+          }
+        }
+
+        ctx.fillStyle = bay.color;
+        ctx.strokeStyle = isHovered ? "#FFFFFF" : bay.border;
+        ctx.lineWidth = isHovered ? 4 : 2.5;
+        ctx.setLineDash(isHovered ? [] : [6, 4]);
+
+        const hw = bay.w / 2;
+        const hh = bay.h / 2;
+
+        ctx.beginPath();
+        ctx.roundRect(bay.x - hw, bay.y - hh, bay.w, bay.h, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isHovered ? "#FFFFFF" : bay.border;
+        ctx.font = "bold 10px 'Noto Sans', 'Noto Sans Sinhala', sans-serif";
+        ctx.textAlign = "center";
+        const txt = currentLang === 'en' ? bay.labelEn : bay.labelSi;
+        ctx.fillText(txt, bay.x, bay.y - hh + 18);
+        ctx.restore();
+      });
+
+      canvasState.step3.nodes.forEach(n => {
+        ctx.save();
+        if (n.isDragging) {
+          ctx.shadowColor = "#D4AF37";
+          ctx.shadowBlur = 18;
+        } else {
+          ctx.shadowColor = "rgba(0,0,0,0.5)";
+          ctx.shadowBlur = 6;
+        }
+
+        ctx.fillStyle = n.color;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = n.isDragging ? "#FFFFFF" : n.borderColor;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 9px 'Noto Sans', 'Noto Sans Sinhala', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        const text = currentLang === 'en' ? n.labelEn : n.labelSi;
+        wrapText(ctx, text, n.x, n.y, n.r * 1.6, 11);
+        ctx.restore();
+      });
+    }
+
+    // Step 4 - Apex Retailers Turnaround Gauges Dashboard
+    function drawStep4() {
+      const w = canvasState.width;
+      const h = canvasState.height;
+      const startX = w * 0.16;
+      const gapX = w * 0.34;
+      const dY = h * 0.62;
+      const r = Math.min(32, w * 0.095);
+      
+      const s4 = canvasState.step4;
+
+      const metrics = [
+        { labelEn: "Margins", labelSi: "පිරිවැය ලාභ (Margins)", val: s4.metrics.margins, color: "#EF4444" },
+        { labelEn: "HHI Share", labelSi: "තරඟකාරිත්වය (HHI)", val: s4.metrics.hhi, color: "#3B82F6" },
+        { labelEn: "Capability", labelSi: "සම්පත් පුහුණුව", val: s4.metrics.capability, color: "#10B981" }
+      ];
+
+      metrics.forEach((m, idx) => {
+        const cX = startX + idx * gapX;
+        
+        ctx.save();
+        ctx.strokeStyle = "#1E293B";
+        ctx.lineWidth = 6;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(cX, dY, r, Math.PI * 0.8, Math.PI * 2.2);
+        ctx.stroke();
+        
+        const complete = m.val >= 40;
+        ctx.strokeStyle = complete ? m.color : "#EF4444";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        const startAng = Math.PI * 0.8;
+        const totalSweep = Math.PI * 1.4;
+        ctx.arc(cX, dY, r, startAng, startAng + (totalSweep * (m.val / 100)));
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = complete ? "#FFFFFF" : "#EF4444";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${Math.round(m.val)}%`, cX, dY + 4);
+        
+        ctx.fillStyle = "#94A3B8";
+        ctx.font = "bold 9px 'Noto Sans', 'Noto Sans Sinhala', sans-serif";
+        ctx.fillText(currentLang === 'en' ? m.labelEn : m.labelSi, cX, dY + r + 15);
+        ctx.restore();
+      });
+
+      // Simulation Status Banner Info on Canvas top
+      ctx.save();
+      ctx.fillStyle = "rgba(30, 41, 59, 0.6)";
+      ctx.strokeStyle = "#1E293B";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(w * 0.1, h * 0.08, w * 0.8, h * 0.28, 6);
+      ctx.fill();
+      ctx.stroke();
+      
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 10px 'Noto Sans', 'Noto Sans Sinhala', sans-serif";
+      ctx.textAlign = "center";
+      
+      const headerText = currentLang === 'en' ? "APEX TURNAROUND ACTIVE METRICS" : "APEX පෙරළිකාර සජීවී දර්ශක පුවරුව";
+      ctx.fillText(headerText, w/2, h * 0.18);
+
+      ctx.font = "bold 8.5px 'Noto Sans', 'Noto Sans Sinhala', sans-serif";
+      ctx.fillStyle = "#94A3B8";
+      const subHelpText = currentLang === 'en' ? "Swipe Card Left/Right below or tap Option buttons" : "කාඩ්පත වමට/දකුණට අදින්න නැතහොත් බොත්තම් තට්ටු කරන්න";
+      ctx.fillText(subHelpText, w/2, h * 0.28);
+      ctx.restore();
+    }
+
+    // ============================================================================
+    // 10. GAME CHALLENGE STATE CHANGER & COMPILATIONS
+    // ============================================================================
+    function startGameChallenge() {
+      const stepName = `step${activeStepIndex + 1}`;
+      canvasState[stepName].gameStarted = true;
+      
+      const overlay = document.getElementById('game-start-overlay');
+      overlay.classList.add('opacity-0', 'pointer-events-none');
+      overlay.classList.remove('opacity-100', 'pointer-events-auto');
+
+      playSound('success');
+
+      if (activeStepIndex === 3) {
+        initTblGame();
+      }
+    }
+
+    function checkStep1Completion() {
+      const success = canvasState.step1.nodes.every(n => n.isDocked && n.dockedBay === n.cat);
+      if (success && !canvasState.successTriggered[0]) {
+        canvasState.successTriggered[0] = true;
+        document.getElementById('step1-btn').classList.remove('disabled');
+        document.getElementById('step1-success-msg').style.display = 'flex';
+        triggerParticles(canvasState.width / 2, canvasState.height / 2, '#D4AF37', 45);
+        playSound('complete');
+      }
+    }
+
+    function checkStep2Completion() {
+      const success = canvasState.step2.nodes.every(n => n.isDocked && n.dockedBay === n.cat);
+      if (success && !canvasState.successTriggered[1]) {
+        canvasState.successTriggered[1] = true;
+        document.getElementById('step2-btn').classList.remove('disabled');
+        document.getElementById('step2-success-msg').style.display = 'flex';
+        triggerParticles(canvasState.width / 2, canvasState.height / 2, '#D4AF37', 45);
+        playSound('complete');
+      }
+    }
+
+    function checkStep3Completion() {
+      const success = canvasState.step3.nodes.every(n => n.isDocked && n.dockedBay === n.cat);
+      if (success && !canvasState.successTriggered[2]) {
+        canvasState.successTriggered[2] = true;
+        document.getElementById('step3-btn').classList.remove('disabled');
+        document.getElementById('step3-success-msg').style.display = 'flex';
+        triggerParticles(canvasState.width / 2, canvasState.height / 2, '#D4AF37', 45);
+        playSound('complete');
+      }
+    }
+
+    // TBL Simulator Swiper Logic
+    function initTblGame() {
+      canvasState.step4.currentCardIndex = 0;
+      canvasState.step4.metrics = { margins: 60, hhi: 60, capability: 60 };
+      canvasState.successTriggered[3] = false;
+      document.getElementById('step4-btn').classList.add('disabled');
+      document.getElementById('step4-success-msg').style.display = 'none';
+      updateTblCardUI();
+      setupSwipeCardListeners();
+    }
+
+    function updateTblCardUI() {
+      const s4 = canvasState.step4;
+      if (s4.currentCardIndex >= tblCards.length) {
+        if (s4.metrics.margins >= 40 && s4.metrics.hhi >= 40 && s4.metrics.capability >= 40) {
+          canvasState.successTriggered[3] = true;
+          document.getElementById('step4-btn').classList.remove('disabled');
+          document.getElementById('step4-success-msg').style.display = 'flex';
+          playSound('complete');
+          triggerParticles(canvasState.width/2, canvasState.height/2, '#D4AF37', 50);
+        } else {
+          playSound('error');
+          resetTask(3);
+        }
+        return;
+      }
+
+      const cardData = tblCards[s4.currentCardIndex];
+      
+      document.getElementById('card-label-indicator').innerText = `ROUND ${s4.currentCardIndex + 1}/${tblCards.length}`;
+      document.getElementById('tbl-card-topic').innerText = currentLang === 'en' ? cardData.topicEn : cardData.topicSi;
+      document.getElementById('tbl-card-text').innerText = currentLang === 'en' ? cardData.textEn : cardData.textSi;
+
+      document.getElementById('opt-a-text').innerText = currentLang === 'en' ? cardData.optA_En : cardData.optA_Si;
+      document.getElementById('opt-b-text').innerText = currentLang === 'en' ? cardData.optB_En : cardData.optB_Si;
+      
+      const card = document.getElementById('tbl-decision-card');
+      card.style.transform = 'translate3d(0, 0, 0) rotate(0deg)';
+      card.style.opacity = '1';
+    }
+
+    function selectTblChoice(choice) {
+      if (!canvasState.step4.gameStarted || canvasState.successTriggered[3]) return;
+
+      const s4 = canvasState.step4;
+      const cardData = tblCards[s4.currentCardIndex];
+      const impact = choice === 'A' ? cardData.impactA : cardData.impactB;
+
+      const card = document.getElementById('tbl-decision-card');
+      const flyX = choice === 'A' ? -400 : 400;
+      card.style.transform = `translate3d(${flyX}px, 0, 0) rotate(${choice === 'A' ? -15 : 15}deg)`;
+      card.style.opacity = '0';
+
+      setTimeout(() => {
+        s4.metrics.margins = Math.max(0, Math.min(100, s4.metrics.margins + impact.margins));
+        s4.metrics.hhi = Math.max(0, Math.min(100, s4.metrics.hhi + impact.hhi));
+        s4.metrics.capability = Math.max(0, Math.min(100, s4.metrics.capability + impact.capability));
+
+        playSound('success');
+        triggerParticles(canvasState.width/2, canvasState.height/2, choice === 'A' ? '#EF4444' : '#10B981', 10);
+
+        if (s4.metrics.margins < 40 || s4.metrics.hhi < 40 || s4.metrics.capability < 40) {
+          playSound('error');
+          resetTask(3);
+          return;
+        }
+
+        s4.currentCardIndex++;
+        updateTblCardUI();
+      }, 250);
+    }
+
+    // ============================================================================
+    // 11. DYNAMIC NAVIGATION TAB SCROLLS & VIEWS
+    // ============================================================================
+    function switchStep(idx) {
+      if (idx === activeStepIndex) return;
+      
+      document.getElementById(`tab-${activeStepIndex}`).classList.remove('active');
+      document.getElementById(`tab-${idx}`).classList.add('active');
+      
+      activeStepIndex = idx;
+      
+      const slider = document.getElementById('cards-container');
+      slider.style.transform = `translateX(-${idx * 25}%)`;
+      
+      updateOverlayContent();
+      
+      const stepName = `step${idx + 1}`;
+      const overlay = document.getElementById('game-start-overlay');
+      
+      if (canvasState[stepName] && !canvasState[stepName].gameStarted) {
+        overlay.classList.remove('opacity-0', 'pointer-events-none');
+        overlay.classList.add('opacity-100', 'pointer-events-auto');
+      } else {
+        overlay.classList.add('opacity-0', 'pointer-events-none');
+        overlay.classList.remove('opacity-100', 'pointer-events-auto');
+      }
+      
+      resizeCanvas();
+    }
+
+    function updateOverlayContent() {
+      const titleNode = document.getElementById('overlay-title');
+      const descNode = document.getElementById('overlay-desc');
+      const startBtn = document.getElementById('overlay-start-btn');
+
+      const titleKey = `overlayTitle${activeStepIndex}`;
+      const descKey = `overlayDesc${activeStepIndex}`;
+
+      titleNode.innerText = translations[currentLang][titleKey] || translations[currentLang].prepareTitle;
+      descNode.innerText = translations[currentLang][descKey] || translations[currentLang].prepareDesc;
+      startBtn.innerText = translations[currentLang].startBtn;
+    }
+
+    function toggleKnowledge(idx) {
+      const panel = document.getElementById(`knowledge-${idx}`);
+      const btn = document.getElementById(`knowledge-btn-${idx}`);
+      
+      if (panel.classList.contains('open')) {
+        panel.classList.remove('open');
+        btn.innerHTML = `📖 ${translations[currentLang].expand}`;
+      } else {
+        panel.classList.add('open');
+        btn.innerHTML = `❌ ${translations[currentLang].collapse}`;
+      }
+    }
+
+    function resetTask(idx) {
+      playSound('error');
+      const overlay = document.getElementById('game-start-overlay');
+
+      if (idx === 0) {
+        canvasState.successTriggered[0] = false;
+        document.getElementById('step1-btn').classList.add('disabled');
+        document.getElementById('step1-success-msg').style.display = 'none';
+        canvasState.step1.nodes.forEach(n => {
+          n.isDocked = false;
+          n.dockedBay = null;
+          n.isAnimatingBack = true;
+          n.animProgress = 0;
+        });
+      } else if (idx === 1) {
+        canvasState.successTriggered[1] = false;
+        canvasState.step2.gameStarted = false;
+        document.getElementById('step2-btn').classList.add('disabled');
+        document.getElementById('step2-success-msg').style.display = 'none';
+        canvasState.step2.nodes.forEach(n => {
+          n.isDocked = false;
+          n.dockedBay = null;
+          n.isAnimatingBack = true;
+          n.animProgress = 0;
+        });
+        
+        updateOverlayContent();
+        overlay.classList.remove('opacity-0', 'pointer-events-none');
+        overlay.classList.add('opacity-100', 'pointer-events-auto');
+      } else if (idx === 2) {
+        canvasState.successTriggered[2] = false;
+        canvasState.step3.gameStarted = false;
+        document.getElementById('step3-btn').classList.add('disabled');
+        document.getElementById('step3-success-msg').style.display = 'none';
+        canvasState.step3.nodes.forEach(n => {
+          n.isDocked = false;
+          n.dockedBay = null;
+          n.isAnimatingBack = true;
+          n.animProgress = 0;
+        });
+
+        updateOverlayContent();
+        overlay.classList.remove('opacity-0', 'pointer-events-none');
+        overlay.classList.add('opacity-100', 'pointer-events-auto');
+      } else if (idx === 3) {
+        canvasState.successTriggered[3] = false;
+        canvasState.step4.gameStarted = false;
+        canvasState.step4.currentCardIndex = 0;
+        canvasState.step4.metrics = { margins: 60, hhi: 60, capability: 60 };
+        document.getElementById('step4-btn').classList.add('disabled');
+        document.getElementById('step4-success-msg').style.display = 'none';
+
+        updateOverlayContent();
+        overlay.classList.remove('opacity-0', 'pointer-events-none');
+        overlay.classList.add('opacity-100', 'pointer-events-auto');
+      }
+    }
+
+    // ============================================================================
+    // 12. BILINGUAL PAGE TRANSLATORS
+    // ============================================================================
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'si' : 'en';
+      if (currentLang === 'en') {
+        document.getElementById('lang-eng').classList.add('active');
+        document.getElementById('lang-sin').classList.remove('active');
+      } else {
+        document.getElementById('lang-sin').classList.add('active');
+        document.getElementById('lang-eng').classList.remove('active');
+      }
+      translatePageElements();
+      updateOverlayContent();
+      
+      if (activeStepIndex === 3 && canvasState.step4.gameStarted) {
+        updateTblCardUI();
+      }
+    }
+
+    function translatePageElements() {
+      document.querySelectorAll('[data-trans]').forEach(node => {
+        const key = node.getAttribute('data-trans');
+        if (translations[currentLang][key]) {
+          node.innerHTML = translations[currentLang][key];
+        }
+      });
+      
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`knowledge-content-${i}`).innerHTML = translations[currentLang][`s${i+1}ExpText`];
+        const btn = document.getElementById(`knowledge-btn-${i}`);
+        const open = document.getElementById(`knowledge-${i}`).classList.contains('open');
+        btn.innerHTML = open ? `❌ ${translations[currentLang].collapse}` : `📖 ${translations[currentLang].expand}`;
+      }
+    }
+
+    // ============================================================================
+    // 13. MODAL CERTIFICATION LOGIC (Strictly Locked until Steps 1-4 are Complete)
+    // ============================================================================
+    function showCertificate() {
+      // Security Validation Lock: Validate all tasks before unlocking certification badge
+      const allDone = canvasState.successTriggered.every(status => status === true);
+      if (!allDone) {
+        playSound('error');
+        return;
+      }
+
+      playSound('complete');
+      document.getElementById('cert-modal').classList.add('open');
+      canvasState.certParticlesInterval = setInterval(() => {
+        triggerParticles(Math.random() * canvasState.width, Math.random() * canvasState.height, '#D4AF37', 5);
+      }, 400);
+    }
+
+    function closeCertificate() {
+      document.getElementById('cert-modal').classList.remove('open');
+      if (canvasState.certParticlesInterval) {
+        clearInterval(canvasState.certParticlesInterval);
+      }
+    }
+
+    // ============================================================================
+    // 14. HELPER UTILITIES
+    // ============================================================================
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      let lines = [];
+
+      for (let n = 0; n < words.length; n++) {
+        let testLine = line + words[n] + ' ';
+        let metrics = ctx.measureText(testLine);
+        let testWidth = metrics.width;
+        if (testWidth > maxWidth && n > 0) {
+          lines.push(line);
+          line = words[n] + ' ';
+        } else {
+          line = testLine;
+        }
+      }
+      lines.push(line);
+
+      const totalHeight = lines.length * lineHeight;
+      let startY = y - (totalHeight / 2) + (lineHeight / 2);
+
+      for (let k = 0; k < lines.length; k++) {
+        ctx.fillText(lines[k].trim(), x, startY + k * lineHeight);
+      }
+    }
+
+    // ============================================================================
+    // 15. RUNTIME INITIALIZATIONS
+    // ============================================================================
+    window.onload = function() {
+      canvas = document.getElementById('canvas');
+      ctx = canvas.getContext('2d');
+      
+      window.addEventListener('resize', resizeCanvas);
+      
+      canvas.addEventListener('mousedown', onPointerDown);
+      window.addEventListener('mousemove', onPointerMove);
+      window.addEventListener('mouseup', onPointerUp);
+      
+      canvas.addEventListener('touchstart', onPointerDown, { passive: false });
+      canvas.addEventListener('touchmove', onPointerMove, { passive: false });
+      canvas.addEventListener('touchend', onPointerUp, { passive: false });
+
+      resizeCanvas();
+      translatePageElements();
+      updateOverlayContent();
+      
+      render();
+    };
+  </script>
+
+</body>
+</html>
